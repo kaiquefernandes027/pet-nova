@@ -1,0 +1,405 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  RESIDENT
+  MODERATOR
+  ADMIN
+}
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+enum PetType {
+  LOST
+  FOUND
+  ADOPTION
+}
+enum PetStatus {
+  DRAFT
+  IN_REVIEW
+  ACTIVE
+  RESERVED
+  REUNITED
+  ADOPTED
+  CLOSED
+  EXPIRED
+  REJECTED
+  HIDDEN
+}
+enum Species {
+  DOG
+  CAT
+}
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  RESERVED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+enum ContactStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CLOSED
+}
+
+model User {
+  id              String            @id @default(uuid()) @db.Uuid
+  email           String            @unique
+  displayName     String
+  passwordHash    String
+  verifiedAt      DateTime?         @db.Timestamptz
+  staffMfaCounter BigInt?
+  status          UserStatus        @default(ACTIVE)
+  createdAt       DateTime          @default(now()) @db.Timestamptz
+  roles           UserRole[]
+  sessions        RefreshSession[]
+  tokens          EmailVerification[]
+  publications    Publication[]
+  images          Upload[]
+  sightings       Sighting[]
+  decisions       MatchDecision[]
+  applications    AdoptionApplication[]
+  requested       ContactThread[]   @relation("Requester")
+  received        ContactThread[]   @relation("Recipient")
+  messages        Message[]
+  blocks          UserBlock[]       @relation("Blocker")
+  blockedBy       UserBlock[]       @relation("Blocked")
+  notifications   Notification[]
+  reports         Report[]          @relation("Reporter")
+  reported        Report[]          @relation("ReportedUser")
+  privacy         PrivacyRequest[]
+  actions         AuditLog[]
+  activity        Activity[]
+  reunions        Reunion[]         @relation("Declared")
+  confirmations   Reunion[]         @relation("Confirmed")
+  sharedContact   ContactShare[]
+}
+model UserRole {
+  userId String @db.Uuid
+  role Role
+  user User @relation(fields: [userId], references: [id])
+  @@id([userId, role])
+}
+model RefreshSession {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  familyId String @db.Uuid
+  tokenHash String @unique
+  staffVerified Boolean @default(false)
+  expiresAt DateTime @db.Timestamptz
+  revokedAt DateTime? @db.Timestamptz
+  user User @relation(fields: [userId], references: [id])
+  @@index([userId, familyId, revokedAt])
+}
+model EmailVerification {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  purpose String @default("VERIFY")
+  tokenHash String @unique
+  expiresAt DateTime @db.Timestamptz
+  usedAt DateTime? @db.Timestamptz
+  user User @relation(fields: [userId], references: [id])
+}
+model Neighborhood {
+  id String @id @default(uuid()) @db.Uuid
+  name String @unique
+  city String @default("Nova Andradina")
+  publicLat Float
+  publicLng Float
+  active Boolean @default(true)
+  publications Publication[]
+  sightings Sighting[]
+}
+model Publication {
+  id String @id @default(uuid()) @db.Uuid
+  publicCode String @unique
+  authorId String @db.Uuid
+  neighborhoodId String @db.Uuid
+  type PetType
+  status PetStatus @default(DRAFT)
+  species Species
+  name String?
+  sex String?
+  size String?
+  color String
+  breed String?
+  traits String[]
+  eventDate DateTime @db.Date
+  description String?
+  behavior String?
+  identification String?
+  custodyStatus String?
+  privateNotes String?
+  estimatedAge String?
+  vaccinationStatus String?
+  neuterStatus String?
+  conditions String?
+  publicOwnerName String?
+  displayResolved Boolean @default(false)
+  submittedAt DateTime? @db.Timestamptz
+  publishedAt DateTime? @db.Timestamptz
+  reviewDueAt DateTime? @db.Timestamptz
+  remindedAt DateTime? @db.Timestamptz
+  closeReason String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  author User @relation(fields: [authorId], references: [id])
+  neighborhood Neighborhood @relation(fields: [neighborhoodId], references: [id])
+  images Upload[]
+  sightings Sighting[]
+  matchesLost MatchCandidate[] @relation("LostMatch")
+  matchesFound MatchCandidate[] @relation("FoundMatch")
+  reunionsLost Reunion[] @relation("LostReunion")
+  reunionsFound Reunion[] @relation("FoundReunion")
+  applications AdoptionApplication[]
+  contacts ContactThread[]
+  reports Report[]
+  reviews PublicationReview[]
+  searchVector Unsupported("tsvector")?
+  @@index([searchVector], type: Gin, map: "Publication_search_gin")
+  @@index([type, status, species, eventDate])
+  @@index([neighborhoodId, status, updatedAt])
+  @@index([status, reviewDueAt])
+  @@index([authorId])
+}
+model Upload {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  publicationId String? @db.Uuid
+  sightingId String? @db.Uuid
+  objectKey String @unique
+  status String @default("PROCESSING")
+  caption String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  owner User @relation(fields: [ownerId], references: [id])
+  publication Publication? @relation(fields: [publicationId], references: [id])
+  sighting Sighting? @relation(fields: [sightingId], references: [id])
+  @@index([ownerId, status, createdAt])
+}
+model Sighting {
+  id String @id @default(uuid()) @db.Uuid
+  caseId String @db.Uuid
+  authorId String @db.Uuid
+  neighborhoodId String @db.Uuid
+  observedAt DateTime @db.Timestamptz
+  description String
+  status String @default("NEW")
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  publication Publication @relation(fields: [caseId], references: [id])
+  author User @relation(fields: [authorId], references: [id])
+  neighborhood Neighborhood @relation(fields: [neighborhoodId], references: [id])
+  images Upload[]
+  @@index([caseId, createdAt])
+  @@index([authorId, createdAt])
+}
+model MatchCandidate {
+  id String @id @default(uuid()) @db.Uuid
+  lostCaseId String @db.Uuid
+  foundCaseId String @db.Uuid
+  score Int
+  coverage Int
+  reasons Json
+  algorithmVersion Int @default(1)
+  valid Boolean @default(true)
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  lost Publication @relation("LostMatch", fields: [lostCaseId], references: [id])
+  found Publication @relation("FoundMatch", fields: [foundCaseId], references: [id])
+  decisions MatchDecision[]
+  @@unique([lostCaseId, foundCaseId])
+  @@index([foundCaseId, valid])
+}
+model MatchDecision {
+  candidateId String @db.Uuid
+  userId String @db.Uuid
+  decision String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  candidate MatchCandidate @relation(fields: [candidateId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  @@id([candidateId, userId])
+}
+model Reunion {
+  id String @id @default(uuid()) @db.Uuid
+  lostCaseId String? @db.Uuid
+  foundCaseId String? @db.Uuid
+  declaredById String @db.Uuid
+  confirmedById String? @db.Uuid
+  declaredAt DateTime @default(now()) @db.Timestamptz
+  confirmedAt DateTime? @db.Timestamptz
+  revokedAt DateTime? @db.Timestamptz
+  lost Publication? @relation("LostReunion", fields: [lostCaseId], references: [id])
+  found Publication? @relation("FoundReunion", fields: [foundCaseId], references: [id])
+  declaredBy User @relation("Declared", fields: [declaredById], references: [id])
+  confirmedBy User? @relation("Confirmed", fields: [confirmedById], references: [id])
+}
+model AdoptionApplication {
+  id String @id @default(uuid()) @db.Uuid
+  listingId String @db.Uuid
+  applicantId String @db.Uuid
+  answers Json
+  status ApplicationStatus @default(PENDING)
+  reservedUntil DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  listing Publication @relation(fields: [listingId], references: [id])
+  applicant User @relation(fields: [applicantId], references: [id])
+  outcome AdoptionOutcome?
+  @@unique([listingId, applicantId])
+  @@index([listingId, status])
+  @@index([applicantId, createdAt])
+}
+model AdoptionOutcome {
+  id String @id @default(uuid()) @db.Uuid
+  applicationId String @unique @db.Uuid
+  declaredAt DateTime @default(now()) @db.Timestamptz
+  confirmedAt DateTime? @db.Timestamptz
+  revokedAt DateTime? @db.Timestamptz
+  application AdoptionApplication @relation(fields: [applicationId], references: [id])
+}
+model ContactThread {
+  id String @id @default(uuid()) @db.Uuid
+  publicationId String @db.Uuid
+  requesterId String @db.Uuid
+  recipientId String @db.Uuid
+  status ContactStatus @default(PENDING)
+  introduction String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  publication Publication @relation(fields: [publicationId], references: [id])
+  requester User @relation("Requester", fields: [requesterId], references: [id])
+  recipient User @relation("Recipient", fields: [recipientId], references: [id])
+  messages Message[]
+  shared ContactShare[]
+  @@unique([publicationId, requesterId, recipientId])
+  @@index([recipientId, status])
+  @@index([requesterId, status])
+}
+model ContactShare {
+  threadId String @db.Uuid
+  userId String @db.Uuid
+  phone String
+  thread ContactThread @relation(fields: [threadId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  @@id([threadId, userId])
+}
+model Message {
+  id String @id @default(uuid()) @db.Uuid
+  threadId String @db.Uuid
+  senderId String @db.Uuid
+  body String
+  hiddenAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  thread ContactThread @relation(fields: [threadId], references: [id])
+  sender User @relation(fields: [senderId], references: [id])
+  reports Report[]
+  @@index([threadId, createdAt])
+}
+model UserBlock {
+  blockerId String @db.Uuid
+  blockedId String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+  blocker User @relation("Blocker", fields: [blockerId], references: [id])
+  blocked User @relation("Blocked", fields: [blockedId], references: [id])
+  @@id([blockerId, blockedId])
+}
+model Report {
+  id String @id @default(uuid()) @db.Uuid
+  reporterId String @db.Uuid
+  publicationId String? @db.Uuid
+  messageId String? @db.Uuid
+  reportedUserId String? @db.Uuid
+  reason String
+  description String
+  status String @default("OPEN")
+  resolution String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  reporter User @relation("Reporter", fields: [reporterId], references: [id])
+  publication Publication? @relation(fields: [publicationId], references: [id])
+  message Message? @relation(fields: [messageId], references: [id])
+  reportedUser User? @relation("ReportedUser", fields: [reportedUserId], references: [id])
+  @@index([status, createdAt])
+}
+model PublicationReview {
+  id String @id @default(uuid()) @db.Uuid
+  publicationId String @db.Uuid
+  action String
+  reason String
+  submittedAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  publication Publication @relation(fields: [publicationId], references: [id])
+  @@index([publicationId, createdAt])
+}
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  type String
+  title String
+  path String
+  deduplicationKey String? @unique
+  readAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  user User @relation(fields: [userId], references: [id])
+  @@index([userId, readAt, createdAt])
+}
+model PrivacyRequest {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  type String
+  status String @default("OPEN")
+  details String?
+  resolution String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  resolvedAt DateTime? @db.Timestamptz
+  user User @relation(fields: [userId], references: [id])
+  @@index([status, createdAt])
+}
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+  actorId String @db.Uuid
+  action String
+  entityType String
+  entityId String @db.Uuid
+  reason String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+  actor User @relation(fields: [actorId], references: [id])
+}
+model Activity {
+  userId String @db.Uuid
+  day DateTime @db.Date
+  user User @relation(fields: [userId], references: [id])
+  @@id([userId, day])
+  @@index([day])
+}
+model Settings {
+  id Int @id @default(1)
+  reviewDays Int @default(30)
+  adoptionDays Int @default(60)
+  reserveDays Int @default(7)
+  minimumScore Int @default(60)
+  minimumCoverage Int @default(55)
+  areaWeight Int @default(30)
+  dateWeight Int @default(25)
+  colorWeight Int @default(20)
+  sizeWeight Int @default(10)
+  sexWeight Int @default(10)
+  traitsWeight Int @default(5)
+}
+model Guidance {
+  id String @id @default(uuid()) @db.Uuid
+  title String
+  url String
+  checkedAt DateTime @db.Timestamptz
+  active Boolean @default(true)
+}
+

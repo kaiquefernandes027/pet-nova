@@ -1,0 +1,101 @@
+.brand { font-size: 1.35rem; letter-spacing: -.035em; }
+.brand-mark { background: #4d3171; color: #fff; }
+.button-solid { background: #4d3171; }
+.button-solid:not(:disabled):hover { background: #34244d; }
+.button-warm { color: #583408; }
+.button-outline { border-color: #8b7895; }
+.hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 42px; background: #34244d; padding: 39px; }
+.hero h1 { max-width: 17ch; font-size: clamp(2.75rem, 4.4vw, 4.15rem); line-height: 1.01; }
+.hero h1 em { color: #f8dda0; }
+.hero-body { gap: 17px; }
+.hero-link { color: #fff; padding: 9px 7px; text-decoration: underline; text-underline-offset: 4px; font-size: .9rem; font-weight: 700; }
+.hero-media img { aspect-ratio: 1.53; object-fit: cover; }
+.hero .actions { margin-top: 2px; }
+.hero :focus-visible { outline-color: #f8dda0; }
+
+.pet-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pet-actions .discovery-card { gap: 10px; padding: 12px; }
+.pet-actions .discovery-card strong { font-size: 1.05rem; }
+.tone-lost { background: #fff0d2; color: #714100; }
+.tone-found { background: #ddedea; color: #205c58; }
+.tone-adoption { background: #efe5fa; color: #543281; }
+.tone-sighting { background: #e0f0e8; color: #245642; }
+.pet-badge { display: inline-flex; width: fit-content; align-items: center; min-height: 25px; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: .8rem; }
+.pet-lost { background: #fff0d2; color: #714100; }
+.pet-found { background: #ddedea; color: #205c58; }
+.pet-adoption { background: #efe5fa; color: #543281; }
+.animal-card { min-width: 0; position: relative; display: grid; overflow: hidden; border: 1px solid #d8cde1; border-radius: 16px; background: #fff; }
+.animal-card:hover { border-color: #8b7895; }
+.animal-card:has(a:focus-visible) { outline: 3px solid #694392; outline-offset: 3px; }
+.animal-card h3 { font-size: 1.45rem; }
+.animal-card a::after { content: ''; position: absolute; z-index: 1; inset: 0; }
+.animal-media { position: relative; display: grid; place-items: center; overflow: hidden; height: clamp(145px, 14vw, 205px); color: #543281; background: #ebe4f2; }
+.animal-media-found { background: #ddedea; color: #205c58; }
+.animal-media-lost { background: #fff0d2; color: #714100; }
+.animal-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; }
+.card-status { position: absolute; top: 12px; left: 12px; }
+.animal-body { display: grid; gap: 8px; padding: 15px 17px; }
+.animal-body p { color: #5f5269; font-size: .96rem; }
+.animal-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .89rem; border-top: 1px solid #d8cde1; padding-top: 9px; color: #4d3171; }
+.section-title { min-width: 0; }
+.section-title h2, .page-title h1 { overflow-wrap: anywhere; }
+.account-menu { position: relative; }
+.account-popover { position: absolute; right: 0; top: 52px; z-index: 1001; width: 187px; padding: 14px; box-shadow: 0 12px 30px #27213626; }
+.account-popover a { padding: 6px 3px; border-radius: 5px; }
+.account-popover a:hover { background: #f0e9f8; }
+.account-popover button { text-align: left; }
+.searchbox input { display: block; flex: 1; min-width: 0; min-height: 44px; border: 1px solid #8b7895; border-radius: 8px; padding: 8px 12px; background: #fff; }
+.searchbox input::placeholder { color: #5f5269; }
+.map-shell { min-width: 0; position: relative; z-index: 0; overflow: hidden; border: 1px solid #d8cde1; border-radius: 15px; background: #ebe4f2; }
+.map-canvas { height: clamp(330px, 48vw, 525px); font-family: inherit; }
+.map-reset { position: absolute; right: 10px; top: 10px; z-index: 450; }
+.map-canvas .leaflet-popup-content a { color: #4d3171; font-weight: 700; text-decoration: underline; }
+.map-canvas .leaflet-control-attribution a { text-decoration: underline; }
+.detail-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.detail-photos img { display: block; background: #ebe4f2; border-radius: 12px; width: 100%; height: auto; aspect-ratio: 1.62; object-fit: contain; }
+.detail-photos img:first-child { grid-column: 1 / -1; }
+.detail-grid aside .button { max-width: 100%; }
+.record-title { margin-top: 6px; }
+.report-box summary { display: list-item; }
+.report-box summary svg { display: inline; }
+.scoring { display: flex; flex-wrap: wrap; gap: 10px; }
+.scoring span { display: grid; gap: 3px; padding: 10px 13px; background: #f0e9f8; color: #4d3171; border-radius: 10px; }
+.scoring strong { font-size: 1.28rem; }
+.contact-introduction { padding: 11px; border: 1px solid #d8cde1; background: #f8f5fa; border-radius: 9px; }
+.conversation-messages { display: grid; gap: 10px; }
+.bubble { display: grid; gap: 4px; justify-self: start; min-width: 140px; max-width: min(100%, 570px); background: #f0e9f8; border-radius: 12px; padding: 10px 12px; }
+.bubble-own { justify-self: end; background: #e0f0e8; }
+.bubble small, .bubble details { color: #5f5269; font-size: .8rem; }
+.poster-image { display: block; width: min(100%, 580px); height: auto; border-radius: 12px; border: 1px solid #d8cde1; }
+.chart-key span { color: #4d3171; font-weight: 700; }
+.chart-key span:nth-child(2) { color: #205c58; }
+
+@media (max-width: 950px) {
+  .hero { padding: 26px; gap: 22px; }
+  .pet-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .brand { font-size: 1.16rem; }
+  .header-actions .button-icon { min-width: 40px; }
+  .primary-nav { gap: 14px; }
+  .primary-nav a { font-size: .82rem; }
+  .hero { grid-template-columns: 1fr; padding: 19px; gap: 14px; }
+  .hero h1 { font-size: clamp(2.28rem, 9.7vw, 3.15rem); }
+  .hero-body { gap: 10px; }
+  .hero-media { max-height: none; }
+  .hero-media img { height: auto; aspect-ratio: 2; object-fit: cover; }
+  .hero .actions { gap: 2px 6px; }
+  .hero-link { padding-inline: 0; font-size: .82rem; }
+  .pet-actions { gap: 8px; }
+  .pet-actions .discovery-card { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 8px; align-items: center; }
+  .pet-actions .discovery-icon { width: 30px; height: 30px; border-radius: 8px; }
+  .pet-actions .discovery-icon svg { width: 17px; }
+  .pet-actions .discovery-card strong { font-size: .88rem; }
+  .pet-actions .discovery-card small { font-size: .74rem; }
+  .pet-actions .discovery-arrow { display: none; }
+  .animal-media { height: clamp(155px, 43vw, 235px); }
+}
+@media (max-width: 355px) {
+  .primary-nav { gap: 9px; }
+  .header-actions .button-icon { min-width: 34px; }
+}
